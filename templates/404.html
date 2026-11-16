@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block titel %}ERROR 404{% endblock %}
+
+
+
+{% block inhalt %}
+<div class="leer">
+    <span class="leer-code">404</span>
+    <h1>Diese Seite wurde nicht gefunden</h1>
+    <p>Die Adresse existiert nicht oder der Trade wurde nicht gefunden.</p>
+    <a class="knopf" href="{{ url_for('dashboard') }}">Zurück zum Dashboard</a>
+</div>
+{% endblock %}

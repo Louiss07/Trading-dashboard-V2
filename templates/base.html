@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>{% block titel %}Meine Seite{% endblock %}</title>
+    {% block scripts%}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script> {% endblock%}
+
+</head>
+
+<body>
+    <header>
+        <a class="marke" href="{{ url_for('dashboard') }}">
+            <span class="marke-logo">L</span>
+            <span>Louis <small>Trading Journal</small></span>
+        </a>
+        <nav>
+            <ul>
+                <li> <a href="{{ url_for('dashboard') }}" {% if request.endpoint == 'dashboard' %}class="active"{% endif %}>Dashboard</a> </li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        {% block inhalt %}{% endblock %}
+    </main>
+    <footer>
+        <p>© 2026 Louis</p>
+    </footer>
+</body>
+
+</html>

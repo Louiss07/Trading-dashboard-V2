@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block titel %}Dashboard{% endblock %}
+
+
+
+{% block inhalt %}
+
+<div class="kopfzeile">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="untertitel">Trades, Kennzahlen und Equity-Kurve im Überblick</p>
+    </div>
+
+    <div class="werkzeuge">
+        <section class="ticker-filter">
+            <h2>Ticker</h2>
+
+            <select id="ticker-filter" aria-label="Ticker Filter">
+                <option value="">Alle</option>
+                <option value="MNQ">MNQ</option>
+                <option value="MES">MES</option>
+                <option value="SPY">SPY</option>
+            </select>
+        </section>
+
+        <button id="verstecken" class="verstecktButton">Statistik Verstecken</button>
+    </div>
+</div>
+
+<p id="fehler" class="verlust versteckt"></p>
+{% if fehler %}<p class="verlust meldung">{{ fehler }}</p>{% endif %}
+
+
+<section class="kpi-raster" id="inhaltKarte2">
+
+    <div class="karte2 haupt">
+        <p class="gross">Gesamt-P&amp;L <span id="gesamt-pnl">–</span></p>
+        <p>Winrate <span id="winrate">–</span></p>
+    </div>
+
+    <div class="karte2">
+        <p class="gross">Trades <span id="gesamt-trades">–</span></p>
+        <p>Gewinner <span id="winner" class="gewinn">–</span></p>
+        <p>Verlierer <span id="verlierer" class="verlust">–</span></p>
+    </div>
+
+    <div class="karte2">
+        <p class="gross">Ø Gewinn <span id="avg-w" class="gewinn">–</span></p>
+        <p>Ø Verlust <span id="avg-l" class="verlust">–</span></p>
+    </div>
+
+    <div class="karte2">
+        <p class="gross">Größter Gewinn <span id="gg" class="gewinn">–</span></p>
+        <p>Größter Verlust <span id="gl" class="verlust">–</span></p>
+    </div>
+
+    <div class="karte2">
+        <p class="gross">Profit-Faktor <span id="pf">–</span></p>
+    </div>
+</section>
+
+
+<div class="raster-2">
+
+    <section class="panel">
+        <div class="panel-kopf">
+            <h2>Equity-Kurve</h2>
+            <span class="hinweis">kumulierter P&amp;L</span>
+        </div>
+        <div class="chart-rahmen">
+            <canvas id="equity-chart"></canvas>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-kopf">
+            <h2>Auswertung pro Setup</h2>
+        </div>
+        <div class="tabelle-scroll">
+            <table class="zahl-ab-2">
+                <thead>
+                    <tr>
+                        <th>Setup</th>
+                        <th>Anzahl</th>
+                        <th>P&amp;L</th>
+                        <th>Winrate</th>
+                    </tr>
+                </thead>
+                <tbody id="setup-liste">
+
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+
+
+<div class="raster-2">
+
+    <section class="panel">
+        <div class="panel-kopf">
+            <h2>Trades</h2>
+            <span class="hinweis">Zeile anklicken zum Markieren</span>
+        </div>
+        <div class="tabelle-scroll">
+            <table class="zahl-letzte">
+                <thead>
+                    <tr>
+                        <th> Datum </th>
+                        <th> Ticker </th>
+                        <th> Setup</th>
+                        <th> Richtung </th>
+                        <th> PNL </th>
+                    </tr>
+                </thead>
+                <tbody id="trade-liste">
+
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <th scope="row" colspan="4">Gesamt P&amp;L </th>
+                        <td id="summe">-</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-kopf">
+            <h2>Neuer Trade eintragen</h2>
+        </div>
+
+        <div class="panel-inhalt">
+            <form id="trade-form">
+                <div>
+                    <label for="datum" class="tlable">Datum</label>
+                    <input type="date" id="datum" name="datum" required>
+                </div>
+                <div>
+                    <label for="ticker" class="tlable"> Instrument </label>
+                    <select id="ticker" name="instrument" required>
+                        <option value="MNQ"> MNQ</option>
+                        <option value="MES"> MES</option>
+                        <option value="SPY"> SPY</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="setup" class="tlable">Setup</label>
+                    <input type="text" id="setup" name="setup" required>
+                </div>
+
+                <fieldset>
+                    <legend> Richtung </legend>
+                    <input type="radio" id="long" name="richtung" value="long" required>
+                    <label for="long">Long</label>
+                    <input type="radio" id="short" name="richtung" value="short" required>
+                    <label for="short"> Short</label>
+                </fieldset>
+
+                <div>
+                    <label for="stueckzahl" class="tlable"> Stückzahl</label>
+                    <input type="number" id="stueckzahl" name="stueckzahl" max="100">
+                </div>
+
+                <div class="zwei-spalten">
+                    <label for="einstieg" class="tlable">Einstieg</label>
+                    <input type="number" id="einstieg" name="einstieg" min="1" step="0.01" required>
+                    <label for="ausstieg" class="tlable">Ausstieg</label>
+                    <input type="number" id="ausstieg" name="ausstieg" min="1" step="0.01" required>
+                </div>
+
+                <div>
+                    <button type="submit">Trade Posten</button>
+                </div>
+
+            </form>
+        </div>
+    </section>
+
+</div>
+
+
+{% endblock %}

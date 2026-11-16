@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block titel %}Trade{% endblock %}
+
+
+
+
+{% block inhalt %}
+<a class="zurueck" href="{{ url_for('dashboard') }}">← Zurück zum Dashboard</a>
+
+<h1>{{ titel }}</h1>
+
+<section class="panel detail">
+    <div class="panel-inhalt">
+        <p class="detail-pnl {% if trade.pnl > 0 %}gewinn{% else %}verlust{% endif %}">
+            <small>PNL</small>
+            {{"%.2f"|format(trade.pnl)}} $
+        </p>
+    </div>
+
+    <dl class="detail-liste">
+        <div>
+            <dt>Datum</dt>
+            <dd>{{trade.datum}}</dd>
+        </div>
+        <div>
+            <dt>Ticker</dt>
+            <dd>{{trade.ticker}}</dd>
+        </div>
+        <div>
+            <dt>Setup</dt>
+            <dd>{{trade.setup}}</dd>
+        </div>
+        <div>
+            <dt>Richtung</dt>
+            <dd><span class="abzeichen {{trade.richtung}}">{{trade.richtung}}</span></dd>
+        </div>
+    </dl>
+</section>
+
+{% endblock %}
