@@ -34,8 +34,8 @@ def statistik(pnls):
     az_trades = len(pnls)
     winner = 0
     az_verlierer = 0
-    g_gewinn = 0
-    g_verlust = 999999999999999
+    g_gewinn = None
+    g_verlust = None
     avg_verlust_temp = 0
     avg_gewinn_temp = 0
 
@@ -44,12 +44,12 @@ def statistik(pnls):
         if t > 0:
             winner += 1
             avg_gewinn_temp += t
-            if g_gewinn <= t:
+            if g_gewinn is None or t > g_gewinn:
                 g_gewinn = t
         else: 
             az_verlierer +=1
             avg_verlust_temp += t
-            if g_verlust>= t:
+            if g_verlust is None or t < g_verlust:
                 g_verlust = t
 
 
@@ -57,7 +57,7 @@ def statistik(pnls):
     avg_verlust = avg_verlust_temp / az_verlierer  if az_verlierer > 0 else None
     winrate = (winner / az_trades ) * 100  
 
-    profit_faktor = avg_gewinn_temp / abs(avg_verlust_temp) 
+    profit_faktor = avg_gewinn_temp / abs(avg_verlust_temp)  if avg_verlust_temp != 0 else None
 
 
     return {"gesamt": pnl, "anzahl": az_trades, "winrate": winrate, "gewinner": winner, "verlierer": az_verlierer,

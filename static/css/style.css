@@ -18,14 +18,14 @@
     --text-leise: #8d97ab;
     --text-schwach: #5f6a80;
 
-    --akzent: #fd91cc;
-    --akzent-dunkel: #d6097a;
-    --akzent-flaeche: rgba(253, 145, 204, 0.12);
+    --akzent: #91bcfd;
+    --akzent-dunkel: #0940d6;
+    --akzent-flaeche: rgba(145, 170, 253, 0.12);
     --marke-blau: #09318d;
 
     --gewinn: #34d399;
     --gewinn-flaeche: rgba(52, 211, 153, 0.12);
-    --verlust: #ff6b7a;
+    --verlust: #fd4f60;
     --verlust-flaeche: rgba(255, 107, 122, 0.12);
 
     --radius: 14px;
@@ -96,7 +96,7 @@ a {
 }
 
 a:hover {
-    color: #ffc2e3;
+    color: #729fff;
 }
 
 :focus-visible {
@@ -286,7 +286,7 @@ footer {
 }
 
 .karte2.haupt {
-    border-color: rgba(253, 145, 204, 0.4);
+    border-color: rgba(145, 195, 253, 0.4);
     background:
         linear-gradient(180deg, rgba(253, 145, 204, 0.1), transparent 70%),
         linear-gradient(180deg, var(--flaeche-2), var(--flaeche));
@@ -541,18 +541,18 @@ fieldset label:hover {
     border-color: #4a5a7c;
 }
 
-fieldset input:focus-visible + label {
+fieldset input:focus-visible+label {
     outline: 2px solid var(--akzent);
     outline-offset: 2px;
 }
 
-#long:checked + label {
+#long:checked+label {
     color: var(--gewinn);
     background: var(--gewinn-flaeche);
     border-color: var(--gewinn);
 }
 
-#short:checked + label {
+#short:checked+label {
     color: var(--verlust);
     background: var(--verlust-flaeche);
     border-color: var(--verlust);
@@ -575,8 +575,8 @@ button[type="submit"] {
     margin-top: 0.25rem;
     padding: 0.7rem 1rem;
     color: #1a0612;
-    background: linear-gradient(135deg, var(--akzent), #f56bb6);
-    box-shadow: 0 6px 18px rgba(214, 9, 122, 0.28);
+    background: linear-gradient(135deg, var(--akzent), #6ba7f5);
+    box-shadow: 0 6px 18px rgba(9, 64, 214, 0.28);
 }
 
 button[type="submit"]:hover {

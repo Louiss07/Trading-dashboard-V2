@@ -1,7 +1,7 @@
 async function ladeTrades(ticker) {
     const antwort = await fetch(mitFilter("/api/trades", ticker));
     if (!antwort.ok) {
-        throw new Error('Server meldet ${antwort.status}');
+        throw new Error(`Server meldet ${antwort.status}`);
     }
     const trades = await antwort.json();
     return trades;
@@ -97,6 +97,14 @@ function tabelleZeichnen(trades) {
 
 }
 
+
+function formatZahl(wert, einheit = "") {
+    if (wert === null) {
+        return "–";
+    }
+    return `${wert.toFixed(2)}${einheit}`;
+}
+
 function statsKarte(stats) {
     const AnzGesamtPnl = document.querySelector("#gesamt-pnl");
     const tabelleGesamtPnl = document.querySelector("#summe");
@@ -114,16 +122,16 @@ function statsKarte(stats) {
 
 
 
-    AnzGesamtPnl.textContent = `${stats.gesamt.toFixed(2)} $`;
-    AnzWinrate.textContent = `${stats.winrate.toFixed(2)} %`;
+    AnzGesamtPnl.textContent = formatZahl(stats.gesamt, " $");
+    AnzWinrate.textContent = formatZahl(stats.winrate, " $");
     AnzTrades.textContent = `${stats.anzahl} `;
     gewinner.textContent = ` ${stats.gewinner}`;
     verlierer.textContent = `${stats.verlierer} `;
     avgGewinn.textContent = ` ${stats.avg_gewinn} $`;
     avgVerlust.textContent = `${stats.avg_verlust} $`;
-    GroessterL.textContent = `${stats.groesster_verlust.toFixed(2)} $`;
-    GroessterW.textContent = `${stats.groesster_gewinn.toFixed(2)} $`;
-    profitFaktor.textContent = `x ${stats.profit_faktor.toFixed(2)} `;
+    GroessterL.textContent = formatZahl(stats.groesster_verlust, " $");
+    GroessterW.textContent = formatZahl(stats.groesster_gewinn, " $");
+    profitFaktor.textContent = formatZahl(stats.profit_faktor, " ");
 
 
     tabelleGesamtPnl.textContent = `${stats.gesamt.toFixed(2)} $`;
@@ -316,6 +324,7 @@ function statTabelle(setups) {
         zeile.append(zelleBauen(t.setup));
         zeile.append(zelleBauen(t.anzahl));
         const pnlZelle = zelleBauen(`${t.pnl.toFixed(2)} $`);
+        const winrateZelle = zelleBauen(`${t.winrate.toFixed(1)} %`);
 
 
 
@@ -329,7 +338,7 @@ function statTabelle(setups) {
 
         }
         zeile.append(pnlZelle);
-        zeile.append(zelleBauen(t.winrate));
+        zeile.append(winrateZelle);
         list.append(zeile);
 
         zeile.addEventListener("click", function (event) {
