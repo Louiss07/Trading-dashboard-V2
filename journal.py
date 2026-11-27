@@ -23,7 +23,7 @@ def lade_trades():
 
 def speichere_trade(trade):
     with open(DATEI, "a", newline="", encoding="utf-8") as f:
-        csv.writer(f).writerow([trade["datum"], trade["ticker"], trade["setup"], trade["richtung"], trade["pnl"]])
+        csv.writer(f).writerow([trade["datum"],trade["uhrzeit"], trade["ticker"], trade["setup"], trade["richtung"], trade["pnl"]])
 
 
 
@@ -158,5 +158,15 @@ def statistik_pro_setup(trades):
     
     return sorted(ss, key=lambda k: k["pnl"], reverse=True)
 
-    
+
+
+
+def trades_der_woche(trades, jahr, kw):
+    treffer = [] 
+    for t in lade_trades():
+        datum = datetime.strptime(t["datum"], "%d.%m.%Y")
+        j, w , wd = datum.isocalendar()
+        if j == jahr and w == kw:
+            treffer.append(t)
+    return treffer
 

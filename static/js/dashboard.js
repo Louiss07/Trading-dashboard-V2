@@ -199,12 +199,14 @@ formular.addEventListener("submit", async function (event) {
 
     const neuerTrade = {
         datum: document.querySelector("#datum").value,
+        uhrzeit: document.querySelector("#uhrzeit").value, 
         ticker: document.querySelector("#ticker").value,
         setup: document.querySelector("#setup").value,
         richtung: document.querySelector('input[name="richtung"]:checked').value,
         einstieg: Number(document.querySelector("#einstieg").value),
         ausstieg: Number(document.querySelector("#ausstieg").value),
         stueckzahl: Number(document.querySelector("#stueckzahl").value),
+
     }
 
     try {
