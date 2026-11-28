@@ -14,6 +14,29 @@ Ein Web-Dashboard für mein Trading-Journal: Trades erfassen, auswerten und die 
 - **Trades erfassen** über ein Formular – der Server prüft die Eingaben, speichert den Trade, und das Dashboard aktualisiert sich sofort
 - **Responsive:** auch auf dem Smartphone nutzbar
 
+
+## Journal-Coach (AI)
+
+Der Coach prüft eine Kalenderwoche gegen meine Trading-Regeln und zeigt pro Regel eine Karte mit Status (eingehalten / verletzt / unklar), den betroffenen Trades, einer Begründung und einer Maßnahme für die nächste Woche.
+
+### Aufbau
+- `journal.py` lädt die Trades, filtert die Woche und berechnet die Kennzahlen (kein Flask, kein LLM).
+- `coach.py` baut den Prompt, fragt Claude Haiku über die Anthropic-API (JSON-Schema, Prüfung, ein Neuversuch) und lässt Python als Schiedsrichter mitlaufen.
+- `POST /api/analyse` in `app.py` nimmt Jahr und KW entgegen und übersetzt Fehler in Statuscodes (400 / 404 / 502).
+- `dashboard.js` zeigt das Ergebnis als Karten an, Modell-Text nur über `textContent`.
+
+**Fakt vs. Einschätzung:** Regel 1 (max. 2 Trades/Tag) und Regel 3 (Zeitfenster) prüft Python selbst. Stimmt der Coach zu, steht auf der Karte „von Python geprüft“, sonst erscheint eine Warnung. Regel 2 und 4 kann Python mit den vorhandenen Daten nicht prüfen, sie sind als „Einschätzung des Coaches“ markiert.
+
+### Grenzen und Kosten
+- Kosten: ca. 0,1 Cent pro Analyse (Claude Haiku 5.5).
+- Das Modell kann bei auslegungsbedürftigen Regeln schwanken oder Status und Begründung widersprüchlich formulieren, deshalb die Kennzeichnung als Einschätzung.
+- Für Regel 2 fehlt die Ausstiegszeit, für Regel 4 der geplante Stop-Loss. Beides steht (noch) nicht im Journal.
+- Eine Analyse dauert ca. 10–15 Sekunden.
+
+### Setup
+1. `pip install -r requirements.txt`
+2. Im Projektordner eine `.env` anlegen: `ANTHROPIC_API_KEY=dein-key`
+
 ## Technik
 
 | Bereich | Eingesetzt |
