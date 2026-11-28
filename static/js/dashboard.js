@@ -123,7 +123,7 @@ function statsKarte(stats) {
 
 
     AnzGesamtPnl.textContent = formatZahl(stats.gesamt, " $");
-    AnzWinrate.textContent = formatZahl(stats.winrate, " $");
+    AnzWinrate.textContent = formatZahl(stats.winrate, " %");
     AnzTrades.textContent = `${stats.anzahl} `;
     gewinner.textContent = ` ${stats.gewinner}`;
     verlierer.textContent = `${stats.verlierer} `;
@@ -199,7 +199,7 @@ formular.addEventListener("submit", async function (event) {
 
     const neuerTrade = {
         datum: document.querySelector("#datum").value,
-        uhrzeit: document.querySelector("#uhrzeit").value, 
+        uhrzeit: document.querySelector("#uhrzeit").value,
         ticker: document.querySelector("#ticker").value,
         setup: document.querySelector("#setup").value,
         richtung: document.querySelector('input[name="richtung"]:checked').value,
@@ -365,3 +365,73 @@ filter.addEventListener("change", function () {
     start(filter.value);
 });
 
+
+const analyseKnopf = document.querySelector("#woche-analysieren");
+const meldung = document.querySelector("#fehlermeldung")
+
+analyseKnopf.addEventListener("click", async () => {
+    const kw = Number(document.querySelector("#number").value);
+    const jahr = Number(document.querySelector("#jahr").value);
+    analyseKnopf.disabled = true;
+    meldung.textContent = "Laden ...";
+    try {
+        const antwort = await fetch("/api/analyse", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ "jahr": jahr, "kw": kw }),
+        });
+        const daten = await antwort.json();
+        if (!antwort.ok) {
+            meldung.textContent = daten.fehler;
+            return;
+        }
+        meldung.textContent = "";
+        zeigeAnalyse(daten);
+    } catch (fehler) {
+        meldung.textContent = "Server nicht erreichbar!";
+    } finally {
+        analyseKnopf.disabled = false;
+    }
+
+})
+
+const BADGE_TEXT = {
+    fakt: "Ist von Python geprüft",
+    einschaetzung: "Einschätzung des Coaches",
+    widerspruch: "Achtung, Coach widerspricht Python",
+};
+
+function zeigeAnalyse(daten) {
+    const container = document.querySelector("#wochenbericht")
+    container.replaceChildren();
+    for (const regel of daten.regeln) {
+        const karte = document.createElement("div");
+        karte.classList.add("regel-karte", regel.status);
+
+        const titel = document.createElement("h3");
+        titel.textContent = `Regel ${regel.nr}: ${regel.status}`;
+
+        const badge = document.createElement("span");
+        badge.classList.add("badge", regel.quelle);
+        badge.textContent = BADGE_TEXT[regel.quelle];
+
+        const trades = document.createElement("p");
+        trades.textContent = regel.trades.length > 0 ? regel.trades.join(" | ") : "Keine betroffenen Trades";
+
+        const begruendung = document.createElement("p");
+        begruendung.textContent = regel.begruendung;
+
+        karte.append(titel, badge, trades, begruendung);
+        container.append(karte);
+
+    }
+
+    const problem = document.createElement("p");
+    problem.textContent = `Größtes Problem: ${daten.groesstes_problem}`;
+
+    const massnahme = document.createElement("p");
+    massnahme.textContent = `Maßnahme: ${daten.massnahme}`;
+
+    container.append(problem, massnahme);
+
+}

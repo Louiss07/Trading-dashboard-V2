@@ -141,7 +141,7 @@
                     <input type="date" id="datum" name="datum" required>
                 </div>
                 <div>
-                    <label for="uhrzeit" class="tlable">uhrzeit</label>
+                    <label for="uhrzeit" class="tlable">Uhrzeit</label>
                     <input type="time" id="uhrzeit" name="uhrzeit" required>
                 </div>
                 <div>
@@ -186,6 +186,38 @@
     </section>
 
 </div>
+
+<section class="panel coach">
+    <div class="panel-kopf">
+        <div class="coach-titel">
+            <span class="coach-logo">AI</span>
+            <div>
+                <h2>KI-Wochenanalyse</h2>
+                <span class="hinweis">Der Coach prüft deine Regeln anhand der Trades einer Kalenderwoche</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-inhalt">
+        <div class="coach-eingabe">
+            <div class="feld">
+                <label for="number" class="tlable">Kalenderwoche (1–53)</label>
+                <input type="number" min="1" max="53" id="number" placeholder="z. B. 42">
+            </div>
+            <div class="feld">
+                <label for="jahr" class="tlable">Jahr</label>
+                <input type="number" min="2025" max="2030" id="jahr" placeholder="2026">
+            </div>
+            <div class="feld">
+                <button type="submit" id="woche-analysieren">Woche analysieren</button>
+            </div>
+        </div>
+
+        <p id="fehlermeldung"></p>
+        <div id="wochenbericht"></div>
+    </div>
+
+</section>
 
 
 {% endblock %}

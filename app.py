@@ -2,7 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for, jsonify, s
 import io
 from flask import abort
 from journal import lade_trades, speichere_trade, statistik, equity_kurve, berechne_pnl, PUNKTWERTE, pruefe_trade, statistik_pro_setup
-
+from coach import analysiere_woche, KeineTradesFehler, CoachFehler
 
 app = Flask(__name__)
 
@@ -118,6 +118,29 @@ def api_equity():
     except ValueError as e:
         return {"fehler": str(e)}, 400
     return jsonify(equity_kurve(trades))
+
+
+@app.route("/api/analyse", methods=["POST"])
+def api_trade_analyse():
+    daten = request.get_json(silent=True) or {}
+    try:
+        kw = int(daten["kw"])
+        jahr = int(daten["jahr"])
+    except(KeyError, ValueError, TypeError) as e:
+        return {"fehler": f"kw fehlt oder ist keine Zahl, Fehler: {e}"}, 400
+    if not 1 <= kw <= 53:
+        return {"fehler": "kw muss zwischen 1 und 53 sein"}, 400
+
+    try:
+        return analysiere_woche(jahr, kw)
+    except KeineTradesFehler as e:
+        return {"fehler": str(e)}, 400
+    except CoachFehler as e:
+        print(f"Coach-Fehler:{e}")
+        return{"fehler": "Der Coach ist gerade nicht erreichbar"}, 502
+
+    
+
 
 
 if __name__ == "__main__":

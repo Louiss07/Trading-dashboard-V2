@@ -468,6 +468,7 @@ legend {
 input[type="text"],
 input[type="number"],
 input[type="date"],
+input[type="time"],
 select {
     width: 100%;
     padding: 0.6rem 0.75rem;
@@ -480,7 +481,8 @@ select {
 }
 
 input[type="number"],
-input[type="date"] {
+input[type="date"],
+input[type="time"] {
     font-family: var(--schrift-zahl);
     font-size: 0.9rem;
 }
@@ -758,7 +760,327 @@ tbody tr.markiert:hover {
     display: none;
 }
 
+/* --- KI-Coach --- */
+
+.coach {
+    --blau-hell: #7c9cff;
+    --blau-flaeche: rgba(124, 156, 255, 0.12);
+    --warnung: #fbbf24;
+    --warnung-flaeche: rgba(251, 191, 36, 0.12);
+    --pink: #fd91cc;
+    --pink-flaeche: rgba(253, 145, 204, 0.12);
+    border-color: rgba(124, 156, 255, 0.28);
+    background:
+        radial-gradient(40rem 14rem at 0% 0%, rgba(9, 49, 141, 0.35), transparent 70%),
+        radial-gradient(30rem 12rem at 100% 0%, rgba(214, 9, 122, 0.1), transparent 70%),
+        linear-gradient(180deg, var(--flaeche-2), var(--flaeche));
+}
+
+.coach-titel {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.coach-titel .hinweis {
+    display: block;
+    margin-top: 0.15rem;
+}
+
+.coach-logo {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #fff;
+    background: linear-gradient(135deg, var(--akzent-dunkel), #d6097a);
+    box-shadow: 0 6px 18px rgba(9, 64, 214, 0.4);
+}
+
+.coach-eingabe {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.75rem;
+}
+
+.coach-eingabe .feld {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.coach-eingabe button[type="submit"] {
+    width: auto;
+    margin: 0;
+    padding: 0.6rem 1.4rem;
+    white-space: nowrap;
+}
+
+.coach-eingabe button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+    transform: none;
+    filter: none;
+}
+
+/* Status- / Fehlermeldung */
+#fehlermeldung:empty {
+    display: none;
+}
+
+#fehlermeldung {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.92rem;
+    font-weight: 550;
+    color: var(--verlust);
+    background: var(--verlust-flaeche);
+    border: 1px solid rgba(255, 107, 122, 0.4);
+    border-radius: var(--radius-klein);
+}
+
+/* während der Analyse läuft ("Laden ...") */
+.coach:has(#woche-analysieren:disabled) #fehlermeldung {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--blau-hell);
+    background: var(--blau-flaeche);
+    border-color: rgba(124, 156, 255, 0.35);
+}
+
+.coach:has(#woche-analysieren:disabled) #fehlermeldung::before {
+    content: "";
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
+    border: 2px solid rgba(124, 156, 255, 0.3);
+    border-top-color: var(--pink);
+    animation: drehen 0.8s linear infinite;
+}
+
+@keyframes drehen {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Bericht */
+#wochenbericht {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+
+#wochenbericht:empty {
+    display: block;
+    padding: 1.6rem 1rem;
+    text-align: center;
+    border: 1px dashed var(--linie-stark);
+    border-radius: var(--radius);
+}
+
+#wochenbericht:empty::before {
+    content: "Wähle eine Kalenderwoche und starte die Analyse – die Auswertung deiner Regeln erscheint hier.";
+    color: var(--text-schwach);
+    font-size: 0.9rem;
+}
+
+/* Regel-Karte */
+.regel-karte {
+    --status: var(--text-leise);
+    --status-flaeche: var(--flaeche-3);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 1.05rem 1.2rem 1.1rem 1.45rem;
+    background: linear-gradient(180deg, var(--flaeche-2), var(--flaeche));
+    border: 1px solid var(--linie);
+    border-radius: var(--radius);
+    box-shadow: var(--schatten);
+    overflow: hidden;
+}
+
+.regel-karte::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--status);
+}
+
+.regel-karte.eingehalten {
+    --status: var(--gewinn);
+    --status-flaeche: var(--gewinn-flaeche);
+}
+
+.regel-karte.verletzt {
+    --status: var(--verlust);
+    --status-flaeche: var(--verlust-flaeche);
+    border-color: rgba(255, 107, 122, 0.35);
+    background:
+        linear-gradient(180deg, rgba(255, 107, 122, 0.07), transparent 60%),
+        linear-gradient(180deg, var(--flaeche-2), var(--flaeche));
+}
+
+.regel-karte.unklar {
+    --status: var(--warnung);
+    --status-flaeche: var(--warnung-flaeche);
+}
+
+.regel-karte h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 650;
+    color: var(--text);
+}
+
+.regel-karte h3::before {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--status);
+    background: var(--status-flaeche);
+    border: 1px solid var(--status);
+}
+
+.regel-karte.eingehalten h3::before {
+    content: "✓";
+}
+
+.regel-karte.verletzt h3::before {
+    content: "✕";
+}
+
+.regel-karte.unklar h3::before {
+    content: "?";
+}
+
+/* Quelle der Bewertung */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-leise);
+    background: var(--flaeche-3);
+    border: 1px solid var(--linie-stark);
+}
+
+.badge::before {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.badge.fakt {
+    color: var(--gewinn);
+    background: var(--gewinn-flaeche);
+    border-color: rgba(52, 211, 153, 0.35);
+}
+
+.badge.einschaetzung {
+    color: var(--blau-hell);
+    background: var(--blau-flaeche);
+    border-color: rgba(124, 156, 255, 0.35);
+}
+
+.badge.widerspruch {
+    color: var(--pink);
+    background: var(--pink-flaeche);
+    border-color: rgba(253, 145, 204, 0.45);
+}
+
+/* betroffene Trades */
+.regel-karte p:nth-of-type(1) {
+    width: 100%;
+    padding: 0.45rem 0.65rem;
+    font-family: var(--schrift-zahl);
+    font-size: 0.8rem;
+    color: var(--text-leise);
+    background: var(--bg);
+    border: 1px solid var(--linie);
+    border-radius: var(--radius-klein);
+    overflow-wrap: anywhere;
+}
+
+/* Begründung */
+.regel-karte p:nth-of-type(2) {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text);
+}
+
+/* Größtes Problem + Maßnahme */
+#wochenbericht > p {
+    grid-column: 1 / -1;
+    padding: 1rem 1.2rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    border-radius: var(--radius);
+    border: 1px solid var(--linie);
+}
+
+#wochenbericht > p:first-of-type {
+    margin-top: 0.25rem;
+    background:
+        linear-gradient(90deg, rgba(255, 107, 122, 0.1), transparent 70%),
+        var(--flaeche);
+    border-color: rgba(255, 107, 122, 0.35);
+    box-shadow: inset 4px 0 0 var(--verlust);
+}
+
+#wochenbericht > p:last-of-type {
+    background:
+        linear-gradient(90deg, rgba(253, 145, 204, 0.12), rgba(9, 64, 214, 0.16) 80%),
+        var(--flaeche);
+    border-color: rgba(253, 145, 204, 0.45);
+    box-shadow: inset 4px 0 0 var(--pink);
+}
+
 /* ===== 6. Responsive ===== */
+
+@media (max-width: 56rem) {
+    #wochenbericht {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 40rem) {
+    .coach-eingabe {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .coach-eingabe .feld:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .coach-eingabe button[type="submit"] {
+        width: 100%;
+    }
+}
 
 @media (max-width: 70rem) {
     .kpi-raster {
